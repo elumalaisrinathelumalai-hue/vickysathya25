@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#170e22"><title>SATHYA — Chat World</title>
+<style>
+:root{--bg:#170e22;--panel:#24172f;--panel2:#2d1d39;--line:#503653;--pink:#ff79b7;--purple:#b46bff;--muted:#cbb9d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#61345e 0%,var(--bg) 55%);color:#fff;font:15px/1.45 Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;color:#fff;font-weight:700;background:linear-gradient(110deg,#ed579f,#9855e9)}button:disabled{opacity:.55;cursor:not-allowed}
+input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#170f20;color:white;outline:none}input:focus{border-color:var(--pink)}
+header{text-align:center;padding:28px 12px 20px}.logo{font-size:clamp(40px,9vw,68px);font-weight:950;letter-spacing:.18em;color:var(--pink);text-shadow:0 0 30px #ff79b766}.tag{font-size:11px;letter-spacing:.24em;color:#dfc8e1}
+main{max-width:1050px;margin:0 auto;padding:0 14px 30px}.card{background:#24172feF;border:1px solid #654467;border-radius:22px;box-shadow:0 20px 70px #0005}
+.auth{max-width:440px;margin:14px auto;padding:24px}.auth h1{font-size:23px;margin:0 0 5px}.muted{color:var(--muted)}.field{margin-top:14px}.field label{display:block;font-size:13px;color:#eaddec;margin:0 0 7px}.full{width:100%;margin-top:18px}.switch{display:block;margin:12px auto 0;background:transparent;border:1px solid #765279;color:#f3c7df}.notice{font-size:12px;color:#bdaabd;margin-top:16px}.error{color:#ff9bbd;font-size:13px;min-height:20px;margin-top:10px}
+.app{display:grid;grid-template-columns:300px 1fr;min-height:610px;overflow:hidden}.sidebar{border-right:1px solid var(--line);background:#21152b}.sidehead{padding:18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.sidehead b{color:var(--pink);letter-spacing:.15em;font-size:21px}.sidebody{padding:14px}.sidebody input{margin-bottom:12px}.userlist{display:flex;flex-direction:column;gap:7px;max-height:440px;overflow:auto}.user{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#30203a;border:1px solid transparent;padding:11px}.user.active{border-color:var(--pink);background:#42253e}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e85c9e,#8954d9);font-weight:800;flex:none}.user small{display:block;color:#c9b4ce;font-weight:400}.chat{display:flex;flex-direction:column;min-width:0}.chathead{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;min-height:74px}.chathead h2{font-size:17px;margin:0}.chathead small{color:#a9dcb9}.messages{height:440px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}.empty{margin:auto;text-align:center;color:#bdaabd}.bubble{max-width:min(78%,520px);padding:11px 14px;border-radius:16px;background:#44304d;overflow-wrap:anywhere;white-space:pre-wrap}.bubble.mine{align-self:flex-end;background:linear-gradient(120deg,#a83e7c,#7041a5)}.bubble .meta{font-size:11px;color:#f7cce1;margin-bottom:4px}.composer{display:flex;gap:9px;padding:14px;border-top:1px solid var(--line)}.composer input{flex:1;min-width:0}.composer button{padding:0 20px}.top-actions{display:flex;align-items:center;gap:8px}.ghost{background:transparent;border:1px solid #765279;padding:9px 11px;font-size:12px}.mobile-title{display:none}
+@media(max-width:720px){.app{grid-template-columns:1fr;min-height:75vh}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.sidebody{padding:10px}.userlist{flex-direction:row;overflow-x:auto;max-height:none}.user{width:auto;min-width:155px}.messages{height:42vh;min-height:260px}.sidehead{padding:12px 15px}.mobile-title{display:block}.desktop-title{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">SATHYA</div><div class="tag">CONNECT · CHAT · SHARE</div></header>
+<main>
+<section class="card auth" id="authPanel">
+  <h1 id="authTitle">Welcome to SATHYA 💗</h1><div class="muted" id="authSubtitle">Sign in to your account to start chatting.</div>
+  <form id="authForm">
+    <div class="field" id="nameField" hidden><label for="displayName">Display name</label><input id="displayName" maxlength="30" autocomplete="nickname" placeholder="Your name"></div>
+    <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required placeholder="you@example.com"></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></div>
+    <button class="full" id="submitAuth">Sign In</button>
+  </form>
+  <button class="switch" id="toggleAuth" type="button">Create a new account</button>
+  <div class="error" id="authError" role="alert"></div>
+  <div class="notice">Use your own email and a strong, unique password. Never share passwords in chat or with anyone. This app needs your own Firebase project configuration before it can go live.</div>
+</section>
+
+<section class="card app" id="chatApp" hidden>
+ <aside class="sidebar">
+  <div class="sidehead"><b>SATHYA</b><button class="ghost" id="signOut">Sign Out</button></div>
+  <div class="sidebody">
+   <div class="muted" style="font-size:12px;margin:0 0 8px">SIGNED IN AS <strong id="myName"></strong></div>
+   <input id="searchUsers" placeholder="Search people...">
+   <div class="userlist" id="userList"><div class="muted">Loading members...</div></div>
+  </div>
+ </aside>
+ <section class="chat">
+  <div class="chathead"><div class="avatar" id="chatAvatar">S</div><div><h2 id="chatName">Choose someone to chat</h2><small id="chatHint">Select a member from the list</small></div></div>
+  <div class="messages" id="messages"><div class="empty">💗<br>Welcome to SATHYA Chat<br>Choose a member to start a private conversation.</div></div>
+  <form class="composer" id="messageForm"><input id="messageText" maxlength="2000" placeholder="Write a message..." disabled required><button id="sendBtn" disabled>Send</button></form>
+ </section>
+</section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, query, orderBy, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// 1) Replace these placeholder values with your Firebase Web App config.
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY_HERE",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+
+const authPanel=document.querySelector("#authPanel"), chatApp=document.querySelector("#chatApp");
+const authError=document.querySelector("#authError"), authForm=document.querySelector("#authForm");
+const nameField=document.querySelector("#nameField"), authTitle=document.querySelector("#authTitle");
+const authSubtitle=document.querySelector("#authSubtitle"), submitAuth=document.querySelector("#submitAuth");
+let isSignup=false, db, currentUser=null, selectedUser=null, stopUsers=null, stopMessages=null, allUsers=[];
+const configReady=Object.values(firebaseConfig).every(v=>v && !v.includes("PASTE_"));
+if(!configReady){authError.textContent="Setup required: add your Firebase Web App config in this HTML file. See README.txt.";submitAuth.disabled=true;}
+else {
+ const app=initializeApp(firebaseConfig); const fbAuth=getAuth(app); db=getFirestore(app);
+ document.querySelector("#toggleAuth").addEventListener("click",()=>{
+  isSignup=!isSignup; nameField.hidden=!isSignup; authTitle.textContent=isSignup?"Create your SATHYA account 💗":"Welcome to SATHYA 💗";
+  authSubtitle.textContent=isSignup?"Create an account to join the chat community.":"Sign in to your account to start chatting.";
+  submitAuth.textContent=isSignup?"Create Account":"Sign In"; document.querySelector("#toggleAuth").textContent=isSignup?"Already have an account? Sign in":"Create a new account";authError.textContent="";
+ });
+ authForm.addEventListener("submit",async e=>{
+  e.preventDefault();authError.textContent="";submitAuth.disabled=true;
+  const email=document.querySelector("#email").value.trim(),password=document.querySelector("#password").value;
+  const displayName=document.querySelector("#displayName").value.trim();
+  try{
+   if(isSignup){
+    if(displayName.length<2) throw new Error("Please enter a display name (at least 2 characters).");
+    const cred=await createUserWithEmailAndPassword(fbAuth,email,password);
+    await updateProfile(cred.user,{displayName});
+    await setDoc(doc(db,"users",cred.user.uid),{displayName,email,createdAt:serverTimestamp()});
+   } else { await signInWithEmailAndPassword(fbAuth,email,password); }
+  }catch(err){authError.textContent=friendlyError(err);}
+  finally{submitAuth.disabled=false;}
+ });
+ onAuthStateChanged(fbAuth,async user=>{
+  currentUser=user;authPanel.hidden=!!user;chatApp.hidden=!user;
+  if(user){const snap=await getDoc(doc(db,"users",user.uid));document.querySelector("#myName").textContent=snap.exists()?snap.data().displayName:(user.displayName||"Member");startUsers();}
+  else{cleanup();selectedUser=null;}
+ });
+ document.querySelector("#signOut").addEventListener("click",()=>signOut(fbAuth));
+ document.querySelector("#searchUsers").addEventListener("input",renderUsers);
+ document.querySelector("#messageForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!selectedUser||!currentUser)return;
+  const input=document.querySelector("#messageText"),text=input.value.trim();if(!text)return;
+  const chatId=chatKey(currentUser.uid,selectedUser.uid);input.value="";
+  try{await addDoc(collection(db,"chats",chatId,"messages"),{senderId:currentUser.uid,text,createdAt:serverTimestamp()});}
+  catch(err){authError.textContent=friendlyError(err);}
+ });
+}
+function friendlyError(e){const map={"auth/email-already-in-use":"This email is already registered.","auth/invalid-email":"Please enter a valid email address.","auth/weak-password":"Choose a stronger password (at least 6 characters).","auth/invalid-credential":"Email or password is incorrect.","auth/network-request-failed":"Network error. Check your internet connection."};return map[e.code]||e.message||"Something went wrong.";}
+function chatKey(a,b){return [a,b].sort().join("_");}
+function cleanup(){if(stopUsers)stopUsers();if(stopMessages)stopMessages();stopUsers=stopMessages=null;}
+function startUsers(){
+ if(stopUsers)stopUsers();
+ stopUsers=onSnapshot(collection(db,"users"),snap=>{allUsers=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>u.uid!==currentUser.uid);renderUsers();},err=>{document.querySelector("#userList").textContent=friendlyError(err);});
+}
+function renderUsers(){
+ const list=document.querySelector("#userList"),term=document.querySelector("#searchUsers").value.toLowerCase();
+ list.replaceChildren();
+ const visible=allUsers.filter(u=>(u.displayName||"Member").toLowerCase().includes(term));
+ if(!visible.length){list.textContent="No members found yet.";return;}
+ visible.forEach(u=>{
+  const b=document.createElement("button");b.className="user"+(selectedUser?.uid===u.uid?" active":"");
+  const av=document.createElement("span");av.className="avatar";av.textContent=(u.displayName||"M").slice(0,1).toUpperCase();
+  const txt=document.createElement("span");txt.textContent=u.displayName||"Member";const small=document.createElement("small");small.textContent="SATHYA member";txt.append(small);b.append(av,txt);b.addEventListener("click",()=>openChat(u));list.append(b);
+ });
+}
+function openChat(user){
+ selectedUser=user;renderUsers();document.querySelector("#chatName").textContent=user.displayName||"Member";
+ document.querySelector("#chatHint").textContent="Private conversation";document.querySelector("#chatAvatar").textContent=(user.displayName||"M").slice(0,1).toUpperCase();
+ const input=document.querySelector("#messageText");input.disabled=false;document.querySelector("#sendBtn").disabled=false;
+ if(stopMessages)stopMessages();const chatId=chatKey(currentUser.uid,user.uid);
+ const messages=document.querySelector("#messages");messages.innerHTML='<div class="empty">Loading messages...</div>';
+ const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));
+ stopMessages=onSnapshot(q,snap=>{
+  messages.replaceChildren();
+  if(snap.empty){const empty=document.createElement("div");empty.className="empty";empty.textContent="No messages yet. Say hello! 💗";messages.append(empty);return;}
+  snap.forEach(d=>{
+   const m=d.data(),bubble=document.createElement("div");bubble.className="bubble"+(m.senderId===currentUser.uid?" mine":"");
+   const meta=document.createElement("div");meta.className="meta";meta.textContent=m.senderId===currentUser.uid?"You":(user.displayName||"Member");
+   const body=document.createElement("div");body.textContent=m.text||"";bubble.append(meta,body);messages.append(bubble);
+  });messages.scrollTop=messages.scrollHeight;
+ },err=>{messages.textContent=friendlyError(err);});
+}
+</script>
+</body></html>
